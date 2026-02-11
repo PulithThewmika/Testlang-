@@ -1,0 +1,32 @@
+config {
+  base_url = "http://localhost:8080";
+  header "Content-Type" = "application/json";
+}
+
+let admin = "admin";
+let userId = 42;
+let newRole = "SUPER_ADMIN";
+
+test Login {
+  POST "/api/login" {
+    body = "{ \"username\": \"$admin\", \"password\": \"1234\" }";
+  };
+  expect status = 200;
+  expect body contains "\"token\":";
+}
+
+test UpdateUser {
+  PUT "/api/users/$userId" {
+    body = "{ \"role\": \"$newRole\" }";
+  };
+  expect status = 200;
+  expect header "X-App" = "TestLangDemo";
+  expect body contains "\"updated\": true";
+  expect body contains "\"role\": \"SUPER_ADMIN\"";
+}
+
+test DeleteUser {
+  DELETE "/api/users/1";
+  expect status = 200;
+  expect body contains "\"deleted\": \"true\"";
+}

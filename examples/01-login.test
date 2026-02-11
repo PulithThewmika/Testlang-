@@ -1,0 +1,13 @@
+config {
+  base_url = "http://localhost:8080";
+  header "Content-Type" = "application/json";
+}
+
+test Login {
+  POST "/api/login" {
+    body = "{ \"username\": \"admin\", \"password\": \"1234\" }";
+  };
+  expect status = 200;
+  expect header "Content-Type" contains "json";
+  expect body contains "\"token\":";
+}

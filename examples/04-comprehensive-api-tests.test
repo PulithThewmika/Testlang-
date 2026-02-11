@@ -1,0 +1,109 @@
+config {
+  base_url = "http://localhost:8080";
+  header "Content-Type" = "application/json";
+}
+
+let testUser = "comprehensive_test_user";
+let testUserId = 999;
+let adminUser = "admin";
+let adminId = 42;
+let newRole = "MANAGER";
+
+// Test 1: User Registration
+test RegisterNewUser {
+  POST "/api/register" {
+    body = "{ \"username\": \"testUser12re\", \"password\": \"testpasse123\", \"email\": \"tesrt21@example.com\" }";
+  };
+  expect status = 201;
+  expect header "X-App" = "TestLangDemo";
+}
+
+// Test 2: User Login
+test LoginUser {
+  POST "/api/login" {
+    body = "{ \"username\": \"admin\", \"password\": \"1234\" }";
+  };
+  expect status = 200;
+  expect header "Content-Type" contains "json";
+  expect body contains "\"token\":";
+}
+
+// Test 3: Get Existing User
+test GetExistingUser {
+  GET "/api/users/43";
+  expect status = 200;
+  expect header "X-App" = "TestLangDemo";
+}
+
+// Test 4: Update User Role
+test UpdateUserRole {
+  PUT "/api/users/43" {
+    body = "{ \"role\": \"GUEST\" }";
+  };
+  expect status = 200;
+  expect header "X-App" = "TestLangDemo";
+}
+
+// Test 5: Get Updated User
+test GetUpdatedUser {
+  GET "/api/users/43";
+  expect status = 200;
+  expect header "X-App" = "TestLangDemo";
+}
+
+// Test 6: Delete User
+test DeleteUser {
+  DELETE "/api/users/44";
+  expect status = 200;
+  expect header "X-App" = "TestLangDemo";
+}
+
+// Test 7: Try to Get Deleted User (should fail)
+test GetDeletedUser {
+  GET "/api/users/1999";
+  expect status = 404;
+  expect header "X-App" = "TestLangDemo";
+}
+
+// Test 8: Try to Update Non-existent User (should fail)
+test UpdateNonExistentUser {
+  PUT "/api/users/999" {
+    body = "{ \"role\": \"ADMIN\" }";
+  };
+  expect status = 404;
+  expect header "X-App" = "TestLangDemo";
+}
+
+// Test 9: Try to Delete Non-existent User (should fail)
+test DeleteNonExistentUser {
+  DELETE "/api/users/999";
+  expect status = 404;
+  expect header "X-App" = "TestLangDemo";
+}
+
+// Test 10: Register Duplicate User (should fail)
+test RegisterDuplicateUser {
+  POST "/api/register" {
+    body = "{ \"username\": \"admin\", \"password\": \"password123\", \"email\": \"admin@example.com\" }";
+  };
+  expect status = 409;
+  expect header "X-App" = "TestLangDemo";
+}
+
+// Test 11: Login with Wrong Password (should fail)
+test LoginWithWrongPassword {
+  POST "/api/login" {
+    body = "{ \"username\": \"admin\", \"password\": \"wrongpassword\" }";
+  };
+  expect status = 401;
+  expect header "X-App" = "TestLangDemo";
+}
+
+// Test 12: Login with Non-existent User (should fail)
+test LoginWithNonExistentUser {
+  POST "/api/login" {
+    body = "{ \"username\": \"nonexistent\", \"password\": \"password123\" }";
+  };
+  expect status = 401;
+  expect header "X-App" = "TestLangDemo";
+}

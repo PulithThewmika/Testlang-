@@ -1,0 +1,24 @@
+config {
+  base_url = "http://localhost:8080";
+  header "Content-Type" = "application/json";
+}
+
+let newUser = "newuser123";
+let userId = 42;
+
+test RegisterUser {
+  POST "/api/register" {
+    body = "{ \"username\": \"newUser345frhr\", \"password\": \"password123\", \"email\": \"testwdfrrh@example.com\" }";
+  };
+  expect status = 201;
+  expect header "X-App" = "TestLangDemo";
+  expect body contains "\"message\": \"User registered successfully\"";
+}
+
+test GetUser {
+  GET "/api/users/$userId";
+  expect status = 200;
+  expect header "X-App" = "TestLangDemo";
+  expect body contains "\"id\": 42";
+  expect body contains "\"username\": \"admin\"";
+}
